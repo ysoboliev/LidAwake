@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LidAwake: close the lid, your AI agent keeps working</title>
+  <meta name="description" content="A tiny, open-source macOS menu bar app that keeps your MacBook running with the lid closed, so AI coding agents and long jobs keep going. Timers that restore sleep by themselves, Touch ID confirmation.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="LidAwake: close the lid, your AI agent keeps working">
+  <meta property="og:description" content="Keep your MacBook running with the lid closed while Claude Code, Codex or a local model works. Timers, Touch ID, auto-restore. Free and open source.">
+  <meta property="og:url" content="https://ysoboliev.github.io/LidAwake/">
+  <meta property="og:image" content="https://ysoboliev.github.io/LidAwake/banner.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://ysoboliev.github.io/LidAwake/banner.png">
+  <link rel="icon" type="image/png" href="icon.png">
+  <style>
+    :root {
+      --bg: #0b0d1c; --card: rgba(255,255,255,.05); --line: rgba(255,255,255,.10);
+      --text: #eef0f8; --muted: #a3a9c2; --teal: #2ed4bf; --blue: #2485f5; --violet: #8c6bfa;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--text);
+      font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(900px 600px at 10% -10%, rgba(46,212,191,.22), transparent 60%),
+        radial-gradient(900px 700px at 100% 10%, rgba(140,107,250,.20), transparent 60%),
+        var(--bg);
+    }
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+    nav .brand { display: flex; gap: 10px; align-items: center; color: var(--text); font-weight: 700; }
+    nav .brand img { width: 30px; height: 30px; }
+    nav .links a { color: var(--muted); margin-left: 22px; }
+    .hero { text-align: center; padding: 56px 0 24px; }
+    .hero img.icon { width: 132px; height: 132px; filter: drop-shadow(0 18px 40px rgba(36,133,245,.45)); }
+    h1 { font-size: clamp(40px, 7vw, 68px); line-height: 1.05; margin: 22px 0 14px; letter-spacing: -.02em; }
+    .grad { background: linear-gradient(90deg, var(--teal), var(--blue) 55%, var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { font-size: 21px; color: var(--muted); max-width: 680px; margin: 0 auto; }
+    .cta { margin: 30px 0 10px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn { padding: 13px 24px; border-radius: 12px; font-weight: 600; border: 1px solid var(--line); color: var(--text); }
+    .btn.primary { background: linear-gradient(135deg, var(--teal), var(--blue)); border: 0; color: #fff; }
+    .btn:hover { text-decoration: none; filter: brightness(1.08); }
+    .small { color: var(--muted); font-size: 14px; }
+    .shots { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; margin: 40px 0 10px; }
+    .shots img { width: 346px; max-width: 100%; height: auto; }
+    section { padding: 56px 0 8px; }
+    h2 { font-size: 32px; margin: 0 0 22px; letter-spacing: -.01em; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+    .card h3 { margin: 0 0 6px; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    th, td { padding: 13px 16px; border-bottom: 1px solid var(--line); text-align: center; }
+    th:first-child, td:first-child { text-align: left; }
+    th { font-size: 15px; color: var(--muted); font-weight: 600; }
+    th.us { color: var(--teal); }
+    tr:last-child td { border-bottom: 0; }
+    .yes { color: var(--teal); font-weight: 700; } .no { color: #f37a8c; font-weight: 700; }
+    pre { position: relative; margin: 12px 0 0; background: #070914; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; overflow-x: auto; font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    pre button { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,.08); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+    .note { color: var(--muted); font-size: 16px; }
+    .spaced { margin-top: 18px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+    .flow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; margin: 8px 0 26px; }
+    .step { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 15px; }
+    .arrow { color: var(--muted); }
+    details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; }
+    summary { cursor: pointer; font-weight: 600; }
+    details p { color: var(--muted); margin: 10px 0 0; }
+    footer { padding: 56px 0 40px; text-align: center; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#"><img src="icon.png" alt="">LidAwake</a>
+      <div class="links">
+        <a href="#features">Features</a><a href="#why">Why</a><a href="#install">Install</a>
+        <a href="https://github.com/ysoboliev/LidAwake">GitHub</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <img class="icon" src="icon.png" alt="LidAwake icon">
+      <h1>Close the lid.<br><span class="grad">Keep working.</span></h1>
+      <p class="lead">Start a long task in your AI coding agent, close the MacBook and walk away. LidAwake keeps
+        it running with the lid shut, then puts normal sleep back by itself when the time is up.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/ysoboliev/LidAwake/releases/latest/download/LidAwake.zip">Download for Mac</a>
+        <a class="btn" href="https://github.com/ysoboliev/LidAwake">View on GitHub</a>
+      </div>
+      <p class="small">Free and open source · macOS 14+ · Apple Silicon</p>
+      <div class="shots">
+        <img src="panel-awake.png" width="692" height="636" alt="LidAwake keeping the Mac awake with a 30-minute timer">
+        <img src="panel-normal.png" width="692" height="758" alt="LidAwake in normal sleep, showing battery and charger settings">
+      </div>
+    </header>
+
+    <section id="features">
+      <h2>Made for AI agents and long-running work</h2>
+      <div class="grid">
+        <div class="card"><h3>Your agent keeps working</h3><p>Claude Code, Codex, a local model, a build or a download keeps going with the lid shut, on battery or on the charger. No external display needed.</p></div>
+        <div class="card"><h3>Timers that undo themselves</h3><p>30 minutes to 8 hours, or until you turn it off. Normal sleep comes back at the deadline, even if the app quits.</p></div>
+        <div class="card"><h3>Touch ID</h3><p>Every switch is confirmed with Touch ID or your password, so nothing changes by accident.</p></div>
+        <div class="card"><h3>Turn Off Screen</h3><p>Darken the display while everything keeps running behind it.</p></div>
+        <div class="card"><h3>Your settings at a glance</h3><p>See what happens when idle on battery and on the charger, with the current power source marked.</p></div>
+        <div class="card"><h3>Countdown in the menu bar</h3><p>The remaining time sits next to the sun, so you always know when sleep comes back.</p></div>
+      </div>
+    </section>
+
+    <section id="why">
+      <h2>Why LidAwake</h2>
+      <p class="note">Most keep-awake tools, including macOS's <code>caffeinate</code>, use power assertions. They stop idle sleep, but closing the lid still sleeps a MacBook unless an external display is attached. Only <code>pmset disablesleep</code> keeps it running, and by hand you have to remember to undo it.</p>
+      <table>
+        <tr><th></th><th class="us">LidAwake</th><th><code>caffeinate</code> &amp; most apps</th><th><code>pmset</code> by hand</th></tr>
+        <tr><td>Keeps running with the lid closed</td><td class="yes">✓</td><td class="no">✗</td><td class="yes">✓</td></tr>
+        <tr><td>Timer that restores sleep by itself</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td></tr>
+        <tr><td>One click from the menu bar</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td></tr>
+        <tr><td>Confirmed with Touch ID</td><td class="yes">✓</td><td>n/a</td><td class="no">✗</td></tr>
+        <tr><td>Shows your normal sleep settings</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td></tr>
+      </table>
+      <p class="small">Based on each tool's public documentation as of December 2026; corrections welcome. Some apps offer lid-closed mode through a separate helper.</p>
+      <div class="grid spaced">
+        <div class="card"><h3>Small enough to read</h3><p>A few hundred lines of Swift and a short shell helper, the only part that runs as root.</p></div>
+        <div class="card"><h3>No Xcode needed</h3><p>Builds in seconds with just the Command Line Tools. No package managers, nothing downloaded at build time.</p></div>
+        <div class="card"><h3>Light on your Mac</h3><p>Tiny memory footprint and near-zero idle CPU. No launch daemons, no network access, no analytics.</p></div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Install</h2>
+      <div class="grid">
+        <div class="card"><h3>Download</h3><p>Get the zip from the <a href="https://github.com/ysoboliev/LidAwake/releases/latest">latest release</a>, move <code>LidAwake.app</code> to Applications and open it. It isn't notarized, so allow it once in <b>System Settings → Privacy &amp; Security → Open Anyway</b>. On first use it installs a small root helper; see the <a href="https://github.com/ysoboliev/LidAwake#security">security note</a>.</p></div>
+        <div class="card"><h3>Build from source</h3><p>With the Xcode Command Line Tools (<code>xcode-select --install</code>):</p>
+          <pre><button onclick="navigator.clipboard.writeText(document.getElementById('cmd').innerText);this.textContent='Copied'">Copy</button><code id="cmd">git clone https://github.com/ysoboliev/LidAwake.git
+cd LidAwake
+./build.sh</code></pre></div>
+      </div>
+    </section>
+
+    <section id="how">
+      <h2>How it works</h2>
+      <div class="flow">
+        <span class="step">Pick a duration</span><span class="arrow">→</span>
+        <span class="step">Touch ID</span><span class="arrow">→</span>
+        <span class="step"><code>pmset disablesleep 1</code></span><span class="arrow">→</span>
+        <span class="step">Timer ends</span><span class="arrow">→</span>
+        <span class="step"><code>pmset disablesleep 0</code></span>
+      </div>
+      <p class="note">The first switch asks for your admin password once, to install a short root-owned helper and a sudoers rule that allows exactly that helper. Every switch after that is a Touch ID prompt. Read the <a href="https://github.com/ysoboliev/LidAwake/blob/main/Resources/lidawake-helper">helper</a> and the <a href="https://github.com/ysoboliev/LidAwake#security">security note</a> before installing.</p>
+    </section>
+
+    <section id="faq">
+      <h2>FAQ</h2>
+      <details><summary>Does my screen still lock?</summary><p>Yes. Your Mac's lock settings apply as usual. LidAwake only stops sleep, so everything keeps running behind the lock screen.</p></details>
+      <details><summary>What if I quit the app or restart the Mac?</summary><p>Quitting is fine: the helper's timer job still restores sleep at the deadline. A restart ends that job. If LidAwake is running afterwards (Launch at login), it restores sleep once the session's time is up.</p></details>
+      <details><summary>Why isn't it on the Mac App Store?</summary><p>App Store apps must be sandboxed, and a sandboxed app can't keep a Mac awake with the lid closed.</p></details>
+      <details><summary>Will my MacBook get hot?</summary><p>It runs as if the lid were open. Don't leave it in a closed bag.</p></details>
+    </section>
+
+    <footer>
+      LidAwake is free and open source under the MIT license ·
+      <a href="https://github.com/ysoboliev/LidAwake">GitHub</a> ·
+      <a href="https://github.com/ysoboliev/LidAwake/issues">Report an issue</a>
+    </footer>
+  </div>
+</body>
+</html>

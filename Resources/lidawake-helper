@@ -1,0 +1,37 @@
+#!/bin/sh
+# LidAwake root helper. The app installs it once (admin password) root-owned at
+# /Library/PrivilegedHelperTools/lidawake-helper, plus /etc/sudoers.d/lidawake so the user can
+# run it via `sudo -n` with no password; the app asks for Touch ID before each call.
+# It can only change sleep settings.
+#   lidawake-helper keep-awake [END_EPOCH]   keep awake, until END_EPOCH if given
+#   lidawake-helper allow-sleep              restore normal sleep
+PID=/var/run/lidawake-timer.pid
+
+awake()  { /usr/bin/pmset -b disablesleep 1 && /usr/bin/pmset -b sleep 0 displaysleep 5; }
+normal() { /usr/bin/pmset -b disablesleep 0 && /usr/bin/pmset -b sleep 10 displaysleep 5; }
+cancel() { /usr/bin/pkill -F "$PID" -f "lidawake-helper timer" 2>/dev/null; /bin/rm -f "$PID"; }
+
+case "$1" in
+keep-awake)
+    case "$2" in *[!0-9]*) echo "END_EPOCH must be a number: $2" >&2; exit 2 ;; esac
+    cancel
+    awake || exit 1
+    # Detached job that restores sleep at the deadline: no prompt, works with the lid closed
+    # or the app quit. It waits by wall clock, so time spent asleep still counts.
+    if [ -n "$2" ]; then /usr/bin/nohup "$0" timer "$2" >/dev/null 2>&1 & fi
+    ;;
+timer)
+    echo $$ > "$PID"
+    while [ "$(/bin/date +%s)" -lt "$2" ]; do /bin/sleep 15; done
+    normal
+    /bin/rm -f "$PID"
+    ;;
+allow-sleep)
+    cancel
+    normal
+    ;;
+*)
+    echo "usage: $0 keep-awake [END_EPOCH] | allow-sleep" >&2
+    exit 2
+    ;;
+esac

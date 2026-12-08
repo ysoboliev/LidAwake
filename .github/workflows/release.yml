@@ -1,0 +1,38 @@
+name: Release
+
+# Push a tag such as v1.0.0 to build LidAwake and create a draft release with it.
+# Test the download on a Mac, then publish the draft.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check version and changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          test "$(plutil -extract CFBundleShortVersionString raw Resources/App-Info.plist)" = "$version"
+          awk -v v="$version" '$0 ~ "^## " v " " {found=1; next} /^## / {found=0} found' CHANGELOG.md > notes.md
+          test -s notes.md
+          cat .github/release-notes.md >> notes.md
+      - name: Build
+        run: ./build.sh --no-install
+      - name: Package
+        run: ditto -c -k --keepParent build.noindex/LidAwake.app LidAwake.zip
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: LidAwake.zip
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" LidAwake.zip --draft --title "LidAwake ${GITHUB_REF_NAME#v}" --notes-file notes.md
