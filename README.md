@@ -25,6 +25,11 @@ the lid and walk away: the agent keeps going and the Mac goes back to normal sle
 up. It works just as well for builds, downloads and backups.
 
 <p align="center">
+  <a href="https://ysoboliev.github.io/LidAwake/#demo"><img src="docs/demo.gif" alt="Demo: pick 1 hour, confirm with Touch ID, close the lid while an AI agent keeps working, then sleep comes back by itself" width="100%"></a>
+  <br><sub>Animated demo built from the app's UI · <a href="https://ysoboliev.github.io/LidAwake/#demo">watch it in full quality</a></sub>
+</p>
+
+<p align="center">
   <img src="docs/panel-awake.png" alt="LidAwake keeping the Mac awake, 30-minute timer running" width="346">
   &nbsp;
   <img src="docs/panel-normal.png" alt="LidAwake in normal sleep, showing battery and charger sleep settings" width="346">

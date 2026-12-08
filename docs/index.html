@@ -47,6 +47,8 @@
     .btn.primary { background: linear-gradient(135deg, var(--teal), var(--blue)); border: 0; color: #fff; }
     .btn:hover { text-decoration: none; filter: brightness(1.08); }
     .small { color: var(--muted); font-size: 14px; }
+    .demo { margin: 36px auto 0; max-width: 960px; }
+    .demo video { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.45); }
     .shots { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; margin: 40px 0 10px; }
     .shots img { width: 346px; max-width: 100%; height: auto; }
     section { padding: 56px 0 8px; }
@@ -96,6 +98,10 @@
         <a class="btn" href="https://github.com/ysoboliev/LidAwake">View on GitHub</a>
       </div>
       <p class="small">Free and open source · macOS 14+ · Apple Silicon</p>
+      <div id="demo" class="demo">
+        <video src="demo.mp4" poster="demo-poster.jpg" width="1280" height="720" autoplay muted loop playsinline
+               aria-label="Demo: pick 1 hour, confirm with Touch ID, close the lid while an AI agent keeps working, then sleep comes back by itself"></video>
+      </div>
       <div class="shots">
         <img src="panel-awake.png" width="692" height="636" alt="LidAwake keeping the Mac awake with a 30-minute timer">
         <img src="panel-normal.png" width="692" height="758" alt="LidAwake in normal sleep, showing battery and charger settings">
